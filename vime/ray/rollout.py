@@ -770,6 +770,19 @@ class RolloutManager:
             rollout_indices=data["rollout_ids"],
         )
 
+        if getattr(self.args, "transfer_backend", "ray") == "mooncake_dataproto":
+            from vime.utils.rollout_dataproto import split_rollout_data_by_dp_dataproto
+
+            return split_rollout_data_by_dp_dataproto(
+                self.args,
+                data,
+                dp_size,
+                partitions,
+                micro_batch_indices=micro_batch_indices,
+                num_microbatches=num_microbatches,
+                global_batch_sizes=global_batch_sizes,
+            )
+
         # Package per-rank rollout_data
         rollout_data_refs = []
         for r in range(dp_size):
